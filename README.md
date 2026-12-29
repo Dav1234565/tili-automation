@@ -9,7 +9,7 @@ UI and API test automation for [tiliapp.co.il](https://tiliapp.co.il), a Hebrew 
 ## Highlights
 
 - Page Object Model with explicit waits only
-- 51 of 61 manual test cases automated, each traceable by its test case ID
+- 53 of 63 manual test cases automated, each traceable by its test case ID
 - Data-driven tests with TestNG data providers
 - Mobile emulation, geolocation and network conditions through Chrome DevTools Protocol
 - Accessibility checks with axe-core
@@ -26,7 +26,7 @@ UI and API test automation for [tiliapp.co.il](https://tiliapp.co.il), a Hebrew 
 
 ## Test report
 
-[Software Test Report (STR, PDF, Hebrew)](docs/Tili-STR.pdf): manual test cycle of 61 test cases and 17 documented defects, with severity, reproduction steps and screenshots.
+[Software Test Report (STR, PDF, Hebrew)](docs/Tili-STR.pdf): manual test cycle of 63 test cases and 19 documented defects, with severity, reproduction steps and screenshots.
 
 ## Running
 

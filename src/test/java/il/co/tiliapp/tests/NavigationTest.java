@@ -98,7 +98,7 @@ public class NavigationTest extends BaseTest {
         assertTrue(menu.isSectionInView(section), item);
     }
 
-    @Test(groups = REGRESSION, description = "site font (Rubik) is loaded")
+    @Test(groups = REGRESSION, description = "TC-063: site font (Rubik) is loaded")
     public void siteFontIsLoaded() {
         assertTrue(new HomePage(driver).open(baseUrl).isFontLoaded("Rubik"), "a fallback font is shown instead of Rubik");
     }

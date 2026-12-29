@@ -35,7 +35,7 @@ public class AccountTest extends BaseTest {
         assertTrue(account.open(baseUrl).asksToLogIn(), "login should be required after logging out");
     }
 
-    @Test(groups = DEMO_BUGS, description = "TC-023: browser Back after logging out")
+    @Test(groups = DEMO_BUGS, description = "TC-062: browser Back after logging out")
     public void backAfterLogOut() {
         logInDemo();
         new HomePage(driver).open(baseUrl);
