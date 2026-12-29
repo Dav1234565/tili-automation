@@ -24,6 +24,10 @@ UI and API test automation for [tiliapp.co.il](https://tiliapp.co.il), a Hebrew 
 | `demo` | Admin and account flows | Local instance |
 | `known-bugs`, `demo-bugs` | Open defects, expected to fail until fixed | Production, local instance |
 
+## Test report
+
+[Software Test Report (STR, PDF, Hebrew)](docs/Tili-STR.pdf): manual test cycle of 61 test cases and 17 documented defects, with severity, reproduction steps and screenshots.
+
 ## Running
 
 Requires JDK 21+, Maven and Chrome.
