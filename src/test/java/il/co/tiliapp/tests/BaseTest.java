@@ -18,8 +18,10 @@ import org.testng.ITestResult;
 import org.testng.SkipException;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Listeners;
 
 /** פותח דפדפן נקי לפני כל בדיקה וסוגר אחריה. בכישלון נשמר צילום מסך. */
+@Listeners(GroupFilter.class)
 public abstract class BaseTest {
     protected static final String REGRESSION = "regression";
     protected static final String KNOWN_BUGS = "known-bugs";

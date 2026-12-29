@@ -10,9 +10,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.testng.SkipException;
 import org.testng.annotations.DataProvider;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
 /** דרישה R11: השרת דוחה פניות לא תקינות. בלי דפדפן, ובלי ליצור פנייה. */
+@Listeners(GroupFilter.class)
 public class ApiTest {
 
     @DataProvider
