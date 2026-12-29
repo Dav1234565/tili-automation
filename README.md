@@ -1,60 +1,45 @@
-# בדיקות אוטומטיות ל-Tili
+# Tili Test Automation
 
-פרויקט בדיקות לאתר [tiliapp.co.il](https://tiliapp.co.il), עם Java, Selenium, TestNG ו-Maven. הבדיקות מבוססות על תסריטי הבדיקה הידניים של האתר, ולכל בדיקה מצורף מספר התסריט שלה.
+[![tests](https://github.com/Dav1234565/tili-automation/actions/workflows/tests.yml/badge.svg)](https://github.com/Dav1234565/tili-automation/actions/workflows/tests.yml)
 
-## הרצה
+UI and API test automation for [tiliapp.co.il](https://tiliapp.co.il), a Hebrew (RTL) family leisure guide.
 
-דרושים Java 21 ומעלה, Maven ו-Chrome.
+**Stack:** Java 21, Selenium WebDriver 4, TestNG, Maven, axe-core, GitHub Actions
+
+## Highlights
+
+- Page Object Model with explicit waits only
+- 51 of 61 manual test cases automated, each traceable by its test case ID
+- Data-driven tests with TestNG data providers
+- Mobile emulation, geolocation and network conditions through Chrome DevTools Protocol
+- Accessibility checks with axe-core
+- Regression suite runs in CI on every push, with screenshots on failure
+
+## Test suites
+
+| Group | Scope | Target |
+|---|---|---|
+| `regression` (default) | Search, places, forms, navigation, accessibility | Production |
+| `api` | Server-side validation | Production API |
+| `demo` | Admin and account flows | Local instance |
+| `known-bugs`, `demo-bugs` | Open defects, expected to fail until fixed | Production, local instance |
+
+## Running
+
+Requires JDK 21+, Maven and Chrome.
 
 ```bash
-mvn test
+mvn test                                                    # regression
+mvn test -Dheadless=true                                    # without a browser window
+mvn test -Dgroups=known-bugs                                # another group
+mvn test -Dgroups=demo -DbaseUrl=http://localhost:5175      # local instance
 ```
 
-| מה מריצים | פקודה |
-|---|---|
-| רגרסיה מול האתר החי (ברירת מחדל) | `mvn test` |
-| תקלות ידועות | `mvn test -Dgroups=known-bugs` |
-| בדיקות API | `mvn test -Dgroups=api` |
-| מסך ניהול, בדמו מקומי בלבד | `mvn test -Dgroups=demo -DbaseUrl=http://localhost:5175` |
-| תקלות ידועות בדמו | `mvn test -Dgroups=demo-bugs -DbaseUrl=http://localhost:5175` |
+API tests read `TILI_API_URL` and `TILI_API_KEY` from the environment.
 
-- בלי לפתוח חלון דפדפן: `-Dheadless=true`
-- דפדפן אחר: `-Dbrowser=firefox` או `-Dbrowser=safari`. בדיקות שדורשות יכולות של Chrome ידולגו
-- בדיקות ה-API דורשות את משתני הסביבה `TILI_API_URL` ו-`TILI_API_KEY`
-- דוח HTML אחרי הרצה: `mvn surefire-report:report-only`, ונשמר ב-`target/reports/surefire.html`
-- צילומי מסך של כישלונות נשמרים ב-`target/screenshots`
+## Structure
 
-## הרצה מ-VS Code
-
-1. פותחים את תיקיית הפרויקט עצמה, זו שיש בה `pom.xml`, עם התוסף Extension Pack for Java
-2. פותחים קובץ בדיקות ולוחצים על המשולש הירוק ליד שם המחלקה
-
-- הרצה של מחלקה שלמה מריצה רק את בדיקות הרגרסיה. השאר מסומנות כמדולגות
-- משולש ליד בדיקה אחת מריץ אותה, גם אם היא תקלה ידועה שאמורה להיכשל
-- `AdminTest` ו-`ApiTest` לא רצות משם, כי הן דורשות דמו מקומי או משתני סביבה. מריצים אותן מהטרמינל לפי הטבלה למעלה
-
-הקובץ `.vscode/settings.json` דרוש במחשב שמוגדר בעברית. בלעדיו כל הבדיקות מדולגות.
-
-## תקלות ידועות
-
-הבדיקות בקבוצות `known-bugs` ו-`demo-bugs` מתארות את ההתנהגות הנכונה, ולכן **הן נכשלות כל עוד התקלה פתוחה**. אחרי תיקון הבדיקה עוברת, ואז מעבירים אותה לקבוצה `regression`.
-
-## מבנה
-
-- `src/main/.../pages`: מחלקה לכל עמוד או חלון, עם הרכיבים והפעולות שלו (Page Object)
-- `src/test/.../tests`: הבדיקות, לפי תחום. `BaseTest` פותח דפדפן נקי לכל בדיקה
-
-## כיסוי
-
-| תחום | תסריטים | מחלקה |
-|---|---|---|
-| חיפוש וסינון | TC-001 עד TC-013, TC-057 | `SearchTest` |
-| פרטי מקום, קופונים ושמורים | TC-014 עד TC-016, TC-024 עד TC-026, TC-060 | `PlaceTest` |
-| התחברות וטולי | TC-021 עד TC-023, TC-040 | `AccountTest` |
-| טפסים | TC-027 עד TC-029, TC-031 עד TC-033, TC-049 | `FormsTest` |
-| מסך ניהול | TC-034 עד TC-038, TC-053, TC-058 | `AdminTest` |
-| נגישות | TC-043 עד TC-045, TC-059 | `AccessibilityTest` |
-| ניווט ותצוגה | TC-046, TC-048, TC-054 עד TC-056, טעינת הגופן | `NavigationTest` |
-| API | TC-050 עד TC-052 | `ApiTest` |
-
-**נשארו ידניים:** TC-017 עד TC-020, TC-039, TC-041 ו-TC-042 דורשים חשבון Google אמיתי. TC-030 שולח פנייה אמיתית ודורש בדיקה של תיבת המייל. TC-047 הוא הרצה בכמה דפדפנים ובמכשיר נייד. TC-061 תלוי בגופן שמותקן במחשב, ולכן נבדק ידנית.
+```
+src/main/java/.../pages    Page objects
+src/test/java/.../tests    Tests by feature, browser setup in BaseTest
+```

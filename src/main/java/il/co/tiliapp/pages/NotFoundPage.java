@@ -4,7 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 
-/** העמוד שמוצג בכתובת שלא קיימת. */
+/** Page shown for an unknown URL. */
 public class NotFoundPage extends BasePage {
     private final By searchBox = By.id("search-input");
 

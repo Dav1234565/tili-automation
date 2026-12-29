@@ -1,6 +1,6 @@
 {
-    // במחשב בעברית VS Code מוסיף תווי כיווניות לשמות הבדיקות, ואז אף בדיקה לא נמצאת.
-    // התוספת user.language=en בסוף השורה מונעת את זה. שאר הערכים הם ברירת המחדל של התוסף.
+    // On a Hebrew system locale the Java extension wraps test names in bidi control characters,
+    // so TestNG matches no tests. -Duser.language=en prevents that; the other flags are the defaults.
     "java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx2G -Xms100m -Xlog:disable -Duser.language=en",
     "java.compile.nullAnalysis.mode": "disabled"
 }

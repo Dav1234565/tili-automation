@@ -10,7 +10,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
-/** עמוד החיפוש וספריית המקומות. */
+/** Search page and places directory. */
 public class SearchPage extends BasePage {
     private static final String ROOT = "//*[@id='ספריית-מקומות']";
     private static final Pattern COUNTER = Pattern.compile("מוצגים (\\d+) מתוך (\\d+)");
@@ -39,7 +39,7 @@ public class SearchPage extends BasePage {
         visible(cards);
     }
 
-    // ---- חיפוש וסינון ----
+    // ---- Search and filters ----
 
     public void searchFor(String text) {
         type(searchBox, text);
@@ -94,7 +94,7 @@ public class SearchPage extends BasePage {
         return driver.findElements(By.xpath("//*[@aria-label='מרחק מקסימלי']//button")).size();
     }
 
-    // ---- תוצאות ----
+    // ---- Results ----
 
     public int getPlacesCount() {
         return driver.findElements(cards).size();
@@ -108,7 +108,7 @@ public class SearchPage extends BasePage {
         return texts(cards);
     }
 
-    /** המספר השני בכיתוב "מוצגים 6 מתוך 12". */
+    /** Total from the "showing 6 of 12" counter. */
     public int getTotalCount() {
         return counter(2);
     }
@@ -117,7 +117,7 @@ public class SearchPage extends BasePage {
         return counter(1);
     }
 
-    /** המרחק במטרים שמופיע בכל כרטיס, לפי סדר ההצגה. */
+    /** Distance in metres shown on each card, in display order. */
     public List<Double> getDistancesInMeters() {
         List<Double> result = new ArrayList<>();
         for (String text : getPlaceTexts()) {
@@ -137,7 +137,7 @@ public class SearchPage extends BasePage {
         return driver.findElement(By.xpath(ROOT)).getText();
     }
 
-    // ---- כרטיס ראשון ----
+    // ---- First card ----
 
     public String openFirstPlace() {
         String name = getPlaceNames().get(0);
@@ -173,7 +173,7 @@ public class SearchPage extends BasePage {
             "const i = document.querySelector(\"[data-index='0'] img\"); return !!i && i.complete && i.naturalWidth > 0")), 5);
     }
 
-    // ---- מקלדת ----
+    // ---- Keyboard ----
 
     public void openFirstPlaceWithKeyboard() {
         WebElement b = wait.until(ExpectedConditions.presenceOfElementLocated(detailsButton));
@@ -184,11 +184,11 @@ public class SearchPage extends BasePage {
 
     private int counter(int group) {
         Matcher m = COUNTER.matcher(getText());
-        // כשכל התוצאות מוצגות ואין כיתוב, סופרים את הכרטיסים
+        // The counter is hidden when all results are shown, so count the cards
         return m.find() ? Integer.parseInt(m.group(group)) : getPlacesCount();
     }
 
-    /** הסינון קורה בדפדפן. מחכים שמספר הכרטיסים יפסיק להשתנות. */
+    /** Filtering is client-side: wait until the number of cards is stable. */
     private void settle() {
         int[] last = {-1, 0};
         wait.until(d -> {

@@ -8,10 +8,10 @@ import il.co.tiliapp.pages.HomePage;
 import il.co.tiliapp.pages.SearchPage;
 import org.testng.annotations.Test;
 
-/** דרישות R4 ו-R8: התחברות, חשבון וטולי. */
+/** Requirements R4 and R8: login, account and chat assistant. */
 public class AccountTest extends BaseTest {
 
-    @Test(groups = REGRESSION, description = "TC-021: אימייל לא תקין בהתחברות")
+    @Test(groups = REGRESSION, description = "TC-021: invalid email on login")
     public void invalidEmailIsRejected() {
         new SearchPage(driver).open(baseUrl);
         AccountPage account = new AccountPage(driver);
@@ -19,23 +19,23 @@ public class AccountTest extends BaseTest {
         assertTrue(account.waitForText("אינה תקינה"));
     }
 
-    @Test(groups = REGRESSION, description = "TC-022: כניסה ישירה לחשבון בלי התחברות")
+    @Test(groups = REGRESSION, description = "TC-022: account page requires login")
     public void accountRequiresLogin() {
         AccountPage account = new AccountPage(driver).open(baseUrl);
         assertTrue(account.asksToLogIn());
-        assertFalse(account.showsAccount(), "פרטי החשבון לא אמורים להופיע");
+        assertFalse(account.showsAccount(), "account details should not be shown");
     }
 
-    @Test(groups = DEMO, description = "TC-023: התנתקות")
+    @Test(groups = DEMO, description = "TC-023: log out")
     public void logOut() {
         logInDemo();
         new HomePage(driver).open(baseUrl);
         AccountPage account = new AccountPage(driver);
         account.logOut();
-        assertTrue(account.open(baseUrl).asksToLogIn(), "אחרי התנתקות נדרשת התחברות");
+        assertTrue(account.open(baseUrl).asksToLogIn(), "login should be required after logging out");
     }
 
-    @Test(groups = DEMO_BUGS, description = "TC-023: \"אחורה\" אחרי התנתקות")
+    @Test(groups = DEMO_BUGS, description = "TC-023: browser Back after logging out")
     public void backAfterLogOut() {
         logInDemo();
         new HomePage(driver).open(baseUrl);
@@ -43,10 +43,10 @@ public class AccountTest extends BaseTest {
         account.logOut();
         account.waitUntilLoggedOut();
         driver.navigate().back();
-        assertFalse(account.showsAccount(), "\"אחורה\" לא אמור לחשוף את החשבון");
+        assertFalse(account.showsAccount(), "Back should not reveal the account");
     }
 
-    @Test(groups = REGRESSION, description = "TC-040: טולי בלי התחברות")
+    @Test(groups = REGRESSION, description = "TC-040: chat assistant requires login")
     public void tuliRequiresLogin() {
         HomePage home = new HomePage(driver).open(baseUrl);
         home.openTuli();

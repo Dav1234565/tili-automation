@@ -3,7 +3,7 @@ package il.co.tiliapp.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
-/** דף הבית, התפריטים והכלים הצפים שמופיעים בכל האתר. */
+/** Home page, menus and the floating tools shown on every page. */
 public class HomePage extends BasePage {
     private final By tuliButton = By.cssSelector("[aria-label^='טולי, העוזרת']");
     private final By accessibilityButton = By.cssSelector("[aria-label^='אפשרויות נגישות']");
@@ -19,7 +19,7 @@ public class HomePage extends BasePage {
         return this;
     }
 
-    /** התוכן נטען אחרי הכותרת ומזיז את האזורים, לכן מחכים לכרטיסי המקומות. */
+    /** Late content shifts the sections, so wait for the place cards. */
     public void waitForPlaces() {
         wait.until(d -> d.getCurrentUrl().endsWith("/") && exists(By.cssSelector("[role='list'] > [data-index]")));
     }
@@ -65,7 +65,7 @@ public class HomePage extends BasePage {
         click(By.xpath("//nav[@aria-label='תפריט תחתון']//*[self::a or self::button][normalize-space(.)='" + item + "']"));
     }
 
-    /** האם האזור מוצג בחלק העליון של המסך, אחרי שהגלילה נעצרה. */
+    /** Whether the section sits near the top of the viewport once scrolling stops. */
     public boolean isSectionInView(String sectionId) {
         return happens(d -> Boolean.TRUE.equals(js(
             "const e = document.getElementById(arguments[0]); if (!e) return false;"
@@ -73,14 +73,14 @@ public class HomePage extends BasePage {
             && stays(sectionId);
     }
 
-    /** האם הדפדפן הוריד את הגופן, ולא הציג במקומו גופן אחר. */
+    /** Whether the browser loaded the web font rather than a fallback. */
     public boolean isFontLoaded(String family) {
         return happens(d -> Boolean.TRUE.equals(js(
             "return [...document.fonts].some(f => f.family.includes(arguments[0]) && f.status === 'loaded')", family)), 10);
     }
 
     private boolean stays(String sectionId) {
-        // הגלילה חלקה: בודקים שהעמוד נעצר על האזור ולא רק עבר בו
+        // Smooth scrolling: verify the page stopped at the section, not just passed it
         long[] last = {-1, 0};
         wait.until(d -> {
             long y = ((Number) js("return Math.round(scrollY)")).longValue();

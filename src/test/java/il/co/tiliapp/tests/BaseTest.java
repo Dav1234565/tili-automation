@@ -20,7 +20,7 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
 
-/** פותח דפדפן נקי לפני כל בדיקה וסוגר אחריה. בכישלון נשמר צילום מסך. */
+/** Starts a clean browser for each test and saves a screenshot on failure. */
 @Listeners(GroupFilter.class)
 public abstract class BaseTest {
     protected static final String REGRESSION = "regression";
@@ -50,7 +50,7 @@ public abstract class BaseTest {
                 if (headless) {
                     options.addArguments("--headless=new");
                 }
-                // בקשות מיקום נחסמות, חוץ מבדיקה שמאשרת אותן במפורש
+                // Block location requests unless a test grants the permission
                 options.setExperimentalOption("prefs", Map.of("profile.default_content_setting_values.geolocation", 2));
                 driver = new ChromeDriver(options);
             }
@@ -69,19 +69,19 @@ public abstract class BaseTest {
                 Files.write(file, ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES));
             }
         } catch (org.openqa.selenium.WebDriverException e) {
-            System.err.println("לא נשמר צילום: " + e.getMessage());
+            System.err.println("Screenshot not saved: " + e.getMessage());
         } finally {
             driver.quit();
             driver = null;
         }
     }
 
-    /** יכולות שקיימות רק ב-Chrome, כמו הדמיית נייד, מיקום וניתוק רשת. */
+    /** Chrome-only features: mobile emulation, geolocation and network control. */
     protected ChromeDriver chrome() {
         if (driver instanceof ChromeDriver chrome) {
             return chrome;
         }
-        throw new SkipException("הבדיקה דורשת Chrome");
+        throw new SkipException("Requires Chrome");
     }
 
     protected void useMobileScreen() {
@@ -90,18 +90,18 @@ public abstract class BaseTest {
         chrome().executeCdpCommand("Emulation.setTouchEmulationEnabled", Map.of("enabled", true, "maxTouchPoints", 5));
     }
 
-    /** רשת סלולרית איטית: תקלות תזמון מתגלות כשהעמוד לא נטען מיד. */
+    /** Slow mobile network, to expose timing defects. */
     protected void useSlowNetwork() {
         chrome().executeCdpCommand("Network.enable", Map.of());
         chrome().executeCdpCommand("Network.emulateNetworkConditions",
             Map.of("offline", false, "latency", 300, "downloadThroughput", 200_000, "uploadThroughput", 100_000));
     }
 
-    /** מסך הניהול וההתחברות המדומה קיימים רק בהרצה מקומית. מונע שינוי באתר החי. */
+    /** Admin and simulated login exist only locally. Guards production from changes. */
     protected void requireDemo() {
         String host = java.net.URI.create(baseUrl).getHost();
         if (!"localhost".equals(host) && !"127.0.0.1".equals(host)) {
-            throw new SkipException("הבדיקה רצה רק מול הדמו המקומי");
+            throw new SkipException("Runs against the local demo only");
         }
     }
 

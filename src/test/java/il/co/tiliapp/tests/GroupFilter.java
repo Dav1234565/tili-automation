@@ -6,8 +6,8 @@ import org.testng.IMethodInterceptor;
 import org.testng.ITestContext;
 
 /**
- * Maven בוחר אילו בדיקות להריץ לפי קבוצה, אבל סביבת פיתוח כמו VS Code מריצה את כל המחלקה.
- * לכן בהרצה מעורבת נשארות רק בדיקות הרגרסיה. הרצה של בדיקה אחרת לבדה עובדת כרגיל.
+ * Maven selects tests by group, but an IDE runs the whole class.
+ * A mixed run is therefore reduced to regression tests. Any single test can still be run directly.
  */
 public class GroupFilter implements IMethodInterceptor {
     @Override
@@ -21,7 +21,7 @@ public class GroupFilter implements IMethodInterceptor {
         }
         if (selected.size() < methods.size()) {
             List<IMethodInstance> running = selected;
-            System.out.println("לא רצו, כי הן לא בדיקות רגרסיה או שחסרה להן סביבה (ראו README): " + methods.stream()
+            System.out.println("Not run (not regression, or environment not configured): " + methods.stream()
                 .filter(m -> !running.contains(m))
                 .map(m -> m.getMethod().getMethodName() + " " + List.of(m.getMethod().getGroups()))
                 .distinct().toList());
@@ -29,7 +29,7 @@ public class GroupFilter implements IMethodInterceptor {
         return selected;
     }
 
-    /** בדיקות הדמו דורשות הרצה מקומית של האתר, ובדיקות ה-API דורשות משתני סביבה. */
+    /** Demo tests need a local instance; API tests need environment variables. */
     private boolean canRunHere(IMethodInstance method) {
         if (isIn(method, BaseTest.DEMO) || isIn(method, BaseTest.DEMO_BUGS)) {
             return System.getProperty("baseUrl", "").startsWith("http://localhost");

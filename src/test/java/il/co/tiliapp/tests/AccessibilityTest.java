@@ -14,10 +14,10 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.interactions.Actions;
 import org.testng.annotations.Test;
 
-/** דרישה R9: נגישות. */
+/** Requirement R9: accessibility. */
 public class AccessibilityTest extends BaseTest {
 
-    @Test(groups = KNOWN_BUGS, description = "TC-043, BUG-007: \"דלגו לתוכן\" מעביר את הפוקוס")
+    @Test(groups = KNOWN_BUGS, description = "TC-043, BUG-007: skip link moves focus to the content")
     public void skipLinkMovesFocus() {
         new SearchPage(driver).open(baseUrl);
         new Actions(driver).sendKeys(Keys.TAB).perform();
@@ -26,7 +26,7 @@ public class AccessibilityTest extends BaseTest {
         assertEquals(focused("id"), "תוכן");
     }
 
-    @Test(groups = KNOWN_BUGS, description = "TC-043, BUG-008: הפוקוס חוזר לכפתור אחרי סגירת חלון")
+    @Test(groups = KNOWN_BUGS, description = "TC-043, BUG-008: focus returns to the trigger after closing a dialog")
     public void focusReturnsAfterClosing() {
         SearchPage page = new SearchPage(driver).open(baseUrl);
         page.openFirstPlaceWithKeyboard();
@@ -34,7 +34,7 @@ public class AccessibilityTest extends BaseTest {
         assertEquals(focused("innerText").trim(), "פרטים על העסק");
     }
 
-    @Test(groups = REGRESSION, description = "TC-043: פתיחה וסגירה של חלון במקלדת")
+    @Test(groups = REGRESSION, description = "TC-043: open and close a dialog with the keyboard")
     public void dialogWorksWithKeyboard() {
         SearchPage page = new SearchPage(driver).open(baseUrl);
         page.openFirstPlaceWithKeyboard();
@@ -42,7 +42,7 @@ public class AccessibilityTest extends BaseTest {
         assertFalse(page.isDialogOpen());
     }
 
-    @Test(groups = REGRESSION, description = "TC-044: התאמות נגישות נשמרות ומתאפסות")
+    @Test(groups = REGRESSION, description = "TC-044: accessibility settings persist and reset")
     public void accessibilitySettings() {
         HomePage home = new HomePage(driver).open(baseUrl);
         String original = rootStyle();
@@ -51,18 +51,18 @@ public class AccessibilityTest extends BaseTest {
         home.turnOn("ניגודיות גבוהה");
         assertTrue(home.isOn("הגדלת טקסט") && home.isOn("ניגודיות גבוהה"));
         String changed = rootStyle();
-        assertFalse(changed.equals(original), "ההתאמות אמורות לשנות את העמוד");
+        assertFalse(changed.equals(original), "settings should change the page");
 
         driver.navigate().refresh();
         home.openAccessibilityMenu();
-        assertEquals(rootStyle(), changed, "ההתאמות אמורות להישמר אחרי רענון");
+        assertEquals(rootStyle(), changed, "settings should survive a refresh");
 
         home.resetAccessibility();
         assertFalse(home.isOn("הגדלת טקסט") || home.isOn("ניגודיות גבוהה"));
         assertEquals(rootStyle(), original);
     }
 
-    @Test(groups = REGRESSION, description = "TC-045: לכל כפתור ושדה בעמוד החיפוש יש שם")
+    @Test(groups = REGRESSION, description = "TC-045: every control on the search page has an accessible name")
     public void controlsHaveNames() {
         new SearchPage(driver).open(baseUrl);
         List<Rule> problems = new AxeBuilder()
@@ -70,16 +70,16 @@ public class AccessibilityTest extends BaseTest {
         assertTrue(problems.isEmpty(), describe(problems));
     }
 
-    @Test(groups = KNOWN_BUGS, description = "TC-045, BUG-013: שם כפתור הסגירה בעברית")
+    @Test(groups = KNOWN_BUGS, description = "TC-045, BUG-013: dialog close button has a Hebrew name")
     public void closeButtonHasHebrewName() {
         SearchPage page = new SearchPage(driver).open(baseUrl);
         page.openFirstPlace();
         Object english = ((JavascriptExecutor) driver).executeScript(
             "return [...document.querySelectorAll('[role=dialog] button')].filter(b => !/[א-ת]/.test(b.getAttribute('aria-label') || b.textContent)).length");
-        assertEquals(((Number) english).intValue(), 0, "יש בחלון כפתור בלי שם בעברית");
+        assertEquals(((Number) english).intValue(), 0, "dialog buttons without a Hebrew name");
     }
 
-    @Test(groups = KNOWN_BUGS, description = "TC-059, BUG-009: ניגודיות טקסט")
+    @Test(groups = KNOWN_BUGS, description = "TC-059, BUG-009: text contrast")
     public void textContrast() {
         new SearchPage(driver).open(baseUrl);
         List<Rule> problems = new AxeBuilder().withOnlyRules(List.of("color-contrast")).analyze(driver).getViolations();
@@ -102,7 +102,7 @@ public class AccessibilityTest extends BaseTest {
 
     private static String describe(List<Rule> rules) {
         StringBuilder text = new StringBuilder();
-        rules.forEach(r -> text.append(r.getId()).append(": ").append(r.getNodes().size()).append(" רכיבים "));
+        rules.forEach(r -> text.append(r.getId()).append(": ").append(r.getNodes().size()).append(" elements "));
         return text.toString();
     }
 }

@@ -14,7 +14,7 @@ import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-/** פעולות משותפות לכל העמודים: המתנה, לחיצה, הקלדה וקריאת טקסט. */
+/** Shared page actions: waiting, clicking, typing and reading text. */
 public abstract class BasePage {
     protected static final By DIALOG = By.cssSelector("[role='dialog']");
 
@@ -34,7 +34,7 @@ public abstract class BasePage {
         return By.xpath("//*[@role='dialog']//button[normalize-space(.)='" + text + "']");
     }
 
-    /** שדה לפי הכיתוב שלו, כמו שהמשתמש רואה אותו. */
+    /** Locates a field by its visible label. */
     protected static By fieldByLabel(String container, String label) {
         return By.xpath(container + "//*[@id=" + container + "//label[starts-with(normalize-space(.), '" + label + "')]/@for]");
     }
@@ -43,12 +43,12 @@ public abstract class BasePage {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 
-    /** גולל לרכיב ולוחץ. מנסה שוב אם משהו מסתיר אותו לרגע. */
+    /** Scrolls to the element and clicks it, retrying while it is covered. */
     protected void click(By locator) {
         wait.ignoring(ElementClickInterceptedException.class)
             .ignoring(StaleElementReferenceException.class)
             .until(d -> {
-                // קודם גוללים: חלק מהאזורים בעמוד מצוירים רק כשמגיעים אליהם
+                // Scroll first: some sections render only when they enter the viewport
                 for (WebElement element : d.findElements(locator)) {
                     js("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", element);
                     if (element.isDisplayed() && element.isEnabled()) {
@@ -60,7 +60,7 @@ public abstract class BasePage {
             });
     }
 
-    /** מוחק את התוכן הקיים כמו משתמש, תו אחרי תו, ואז מקליד. */
+    /** Clears the field with key presses, as a user would, then types. */
     protected void type(By locator, String text) {
         wait.ignoring(ElementNotInteractableException.class).until(d -> {
             WebElement field = visible(locator);
@@ -82,7 +82,7 @@ public abstract class BasePage {
         return ((JavascriptExecutor) driver).executeScript(script, args);
     }
 
-    /** מחכה לתנאי, ומחזיר false במקום להיכשל אם הוא לא התקיים. */
+    /** Waits for a condition and returns false instead of throwing on timeout. */
     protected boolean happens(ExpectedCondition<?> condition, int seconds) {
         try {
             new WebDriverWait(driver, Duration.ofSeconds(seconds)).until(condition);

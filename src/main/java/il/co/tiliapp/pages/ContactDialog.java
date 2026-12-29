@@ -3,7 +3,7 @@ package il.co.tiliapp.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
-/** חלון "צור קשר". */
+/** Contact dialog. */
 public class ContactDialog extends BasePage {
     private static final String BOX = "//*[@role='dialog']";
     private final By message = fieldByLabel(BOX, "ההודעה");

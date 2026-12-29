@@ -11,7 +11,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-/** דרישה R1: חיפוש וסינון מקומות. */
+/** Requirement R1: search and filters. */
 public class SearchTest extends BaseTest {
     private SearchPage page;
 
@@ -20,60 +20,60 @@ public class SearchTest extends BaseTest {
         page = new SearchPage(driver).open(baseUrl);
     }
 
-    @Test(groups = REGRESSION, description = "TC-001: טעינת ספריית המקומות")
+    @Test(groups = REGRESSION, description = "TC-001: places directory loads")
     public void placesAreLoaded() {
-        assertEquals(page.getPlacesCount(), 6, "בטעינה ראשונה מוצגים 6 כרטיסים");
+        assertEquals(page.getPlacesCount(), 6, "6 cards on first load");
         assertEquals(page.getShownCount(), 6);
         assertTrue(page.getTotalCount() >= 6);
     }
 
-    @Test(groups = REGRESSION, description = "TC-002: הצגת עוד מקומות")
+    @Test(groups = REGRESSION, description = "TC-002: show more places")
     public void showMoreRevealsAllPlaces() {
         int total = page.getTotalCount();
         page.showMore();
-        assertEquals(page.getPlacesCount(), total, "כל המקומות אמורים להופיע");
-        assertFalse(page.canShowMore(), "הכפתור אמור להיעלם");
+        assertEquals(page.getPlacesCount(), total, "all places should be shown");
+        assertFalse(page.canShowMore(), "the button should disappear");
     }
 
-    @Test(groups = REGRESSION, description = "TC-003: סינון לפי כל קטגוריה")
+    @Test(groups = REGRESSION, description = "TC-003: filter by each category")
     public void categoriesSplitAllPlaces() {
         int total = page.getTotalCount();
         int sum = 0;
         for (String category : List.of("ילדים ומשפחות", "מבוגרים וזוגות", "טיולי טבע", "מסעדות")) {
             page.chooseCategory(category);
-            assertTrue(page.getTotalCount() > 0, "אין מקומות בקטגוריה " + category);
+            assertTrue(page.getTotalCount() > 0, "no places in category " + category);
             sum += page.getTotalCount();
         }
-        assertEquals(sum, total, "כל מקום אמור להופיע בקטגוריה אחת");
+        assertEquals(sum, total, "each place should belong to exactly one category");
     }
 
-    @Test(groups = REGRESSION, description = "TC-004: חיפוש מאכל קיים")
+    @Test(groups = REGRESSION, description = "TC-004: search for an existing dish")
     public void searchByFood() {
         int total = page.getTotalCount();
         page.searchFor("פיצה");
-        assertTrue(page.getPlacesCount() > 0, "אמורה להימצא לפחות תוצאה אחת");
-        assertTrue(page.getTotalCount() < total, "החיפוש אמור לצמצם את הרשימה");
+        assertTrue(page.getPlacesCount() > 0, "at least one result expected");
+        assertTrue(page.getTotalCount() < total, "the search should narrow the list");
     }
 
-    @Test(groups = REGRESSION, description = "TC-005: חיפוש בלי תוצאות")
+    @Test(groups = REGRESSION, description = "TC-005: search without results")
     public void searchWithoutResults() {
         int before = page.getPlacesCount();
 
         page.searchFor("סושי");
         assertEquals(page.getNoResultsMessage(), "לא מצאנו מקום עם \"סושי\"");
-        assertEquals(page.getPlacesCount(), 0, "לא אמורים להופיע מקומות");
+        assertEquals(page.getPlacesCount(), 0, "no places expected");
 
         page.resetFilters();
-        assertEquals(page.getSearchText(), "", "תיבת החיפוש אמורה להתרוקן");
-        assertEquals(page.getPlacesCount(), before, "כל המקומות אמורים לחזור");
+        assertEquals(page.getSearchText(), "", "the search box should be cleared");
+        assertEquals(page.getPlacesCount(), before, "all places should return");
     }
 
     @DataProvider
     public Object[][] sameSearch() {
-        return new Object[][] {{"TC-006 רווחים", "  פיצה  ", "פיצה"}, {"TC-007 ניקוד", "פִּיצָה", "פיצה"}};
+        return new Object[][] {{"TC-006 spaces", "  פיצה  ", "פיצה"}, {"TC-007 vowel marks", "פִּיצָה", "פיצה"}};
     }
 
-    @Test(groups = REGRESSION, dataProvider = "sameSearch", description = "TC-006, TC-007: רווחים וניקוד לא משנים את התוצאה")
+    @Test(groups = REGRESSION, dataProvider = "sameSearch", description = "TC-006, TC-007: spaces and Hebrew vowel marks are ignored")
     public void spacesAndNikudAreIgnored(String testCase, String typed, String plain) {
         page.searchFor(plain);
         List<String> expected = page.getPlaceNames();
@@ -83,31 +83,31 @@ public class SearchTest extends BaseTest {
         assertEquals(page.getPlaceNames(), expected, testCase);
     }
 
-    @Test(groups = REGRESSION, description = "TC-008: סינון לפי עיר")
+    @Test(groups = REGRESSION, description = "TC-008: filter by city")
     public void filterByCity() {
         page.filterByCity("בית שמש");
         List<String> places = page.getPlaceTexts();
-        assertFalse(places.isEmpty(), "אמור להימצא לפחות מקום אחד");
+        assertFalse(places.isEmpty(), "at least one place expected");
         for (String place : places) {
-            assertTrue(place.contains("בית שמש"), "מקום מעיר אחרת: " + place);
+            assertTrue(place.contains("בית שמש"), "place from another city: " + place);
         }
     }
 
-    @Test(groups = REGRESSION, description = "TC-009: עיר בלי מקומות")
+    @Test(groups = REGRESSION, description = "TC-009: city without places")
     public void cityWithoutPlaces() {
         page.filterByCity("חיפה");
         assertTrue(page.waitForText("עדיין אין לנו מקומות בחיפה"));
         assertTrue(page.getText().contains("הציעו מקום"));
     }
 
-    @Test(groups = KNOWN_BUGS, description = "TC-010, BUG-005: עיר לא מוכרת")
+    @Test(groups = KNOWN_BUGS, description = "TC-010, BUG-005: unknown city")
     public void unknownCityDoesNotShowFullList() {
         int total = page.getTotalCount();
         page.filterByCity("אבגדה");
-        assertTrue(page.getTotalCount() < total, "הרשימה המלאה מוצגת כאילו הסינון הצליח");
+        assertTrue(page.getTotalCount() < total, "the full list is shown as if the filter had worked");
     }
 
-    @Test(groups = REGRESSION, description = "TC-011: שילוב נגישות, עיר וקטגוריה")
+    @Test(groups = REGRESSION, description = "TC-011: combine accessibility, city and category")
     public void filtersWorkTogether() {
         int total = page.getTotalCount();
         page.showAccessibleOnly();
@@ -117,20 +117,20 @@ public class SearchTest extends BaseTest {
         page.chooseCategory("טיולי טבע");
         int inCategory = page.getTotalCount();
 
-        assertTrue(accessible < total, "סינון נגישות");
-        assertTrue(inCity < accessible, "סינון עיר");
-        assertTrue(inCategory < inCity && inCategory > 0, "סינון קטגוריה");
+        assertTrue(accessible < total, "accessibility filter");
+        assertTrue(inCity < accessible, "city filter");
+        assertTrue(inCategory < inCity && inCategory > 0, "category filter");
     }
 
-    @Test(groups = REGRESSION, description = "TC-012: \"קרוב אליי\" בלי הרשאת מיקום")
+    @Test(groups = REGRESSION, description = "TC-012: \"near me\" without location permission")
     public void nearMeWithoutPermission() {
         chrome();
         page.searchNearMe();
         assertTrue(page.waitForText("לא קיבלנו הרשאת מיקום"));
-        assertEquals(page.getPlacesCount(), 6, "הרשימה אמורה להמשיך לעבוד");
+        assertEquals(page.getPlacesCount(), 6, "the list should keep working");
     }
 
-    @Test(groups = REGRESSION, description = "TC-013: \"קרוב אליי\" ומרחק מקסימלי")
+    @Test(groups = REGRESSION, description = "TC-013: \"near me\" sorting and maximum distance")
     public void nearMeSortsByDistance() {
         chrome().executeCdpCommand("Browser.grantPermissions", Map.of("permissions", List.of("geolocation")));
         chrome().executeCdpCommand("Emulation.setGeolocationOverride",
@@ -143,14 +143,14 @@ public class SearchTest extends BaseTest {
         for (int i = 1; i <= options; i++) {
             page.chooseMaxDistance(i);
             List<Double> distances = page.getDistancesInMeters();
-            assertEquals(distances, distances.stream().sorted().toList(), "הרשימה אמורה להיות ממוינת מהקרוב לרחוק");
-            assertTrue(page.getTotalCount() >= before, "מרחק גדול יותר לא אמור להציג פחות מקומות");
+            assertEquals(distances, distances.stream().sorted().toList(), "places should be sorted by distance");
+            assertTrue(page.getTotalCount() >= before, "a larger distance should not show fewer places");
             before = page.getTotalCount();
         }
         assertTrue(before > 0);
     }
 
-    @Test(groups = KNOWN_BUGS, description = "TC-057, BUG-011: חיפוש לפי שם מלא")
+    @Test(groups = KNOWN_BUGS, description = "TC-057, BUG-011: search by full name")
     public void searchByFullName() {
         page.searchFor("מסעדה לדוגמה ב׳");
         assertEquals(page.getPlaceNames(), List.of("מסעדה לדוגמה ב׳"));

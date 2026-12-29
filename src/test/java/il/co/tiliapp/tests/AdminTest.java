@@ -10,7 +10,7 @@ import java.util.List;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-/** דרישה R7: מסך הניהול. רץ רק מול הדמו המקומי, אף פעם לא מול האתר החי. */
+/** Requirement R7: admin page. Runs against the local demo only, never against production. */
 public class AdminTest extends BaseTest {
     private static final String BUSINESS = "עסק בדיקה";
     private AdminPage admin;
@@ -21,7 +21,7 @@ public class AdminTest extends BaseTest {
         admin = new AdminPage(driver).open(baseUrl);
     }
 
-    @Test(groups = DEMO, description = "TC-034: הוספת עסק")
+    @Test(groups = DEMO, description = "TC-034: add a business")
     public void addBusiness() {
         admin.addBusiness(BUSINESS, "אשדוד");
         SearchPage search = searchFor(BUSINESS);
@@ -29,7 +29,7 @@ public class AdminTest extends BaseTest {
         assertTrue(search.getPlaceTexts().get(0).contains("אשדוד"));
     }
 
-    @Test(groups = DEMO, description = "TC-035: עסק בלי שם או עיר")
+    @Test(groups = DEMO, description = "TC-035: name and city are required")
     public void nameAndCityAreRequired() {
         admin.startNewBusiness();
         admin.fill("", "אשדוד");
@@ -42,7 +42,7 @@ public class AdminTest extends BaseTest {
         assertTrue(admin.isFormOpen());
     }
 
-    @Test(groups = DEMO, description = "TC-036: מיקום לא תקין")
+    @Test(groups = DEMO, description = "TC-036: invalid location")
     public void invalidLocation() {
         admin.startNewBusiness();
         admin.fill(BUSINESS, "אשדוד");
@@ -52,7 +52,7 @@ public class AdminTest extends BaseTest {
         assertTrue(admin.isFormOpen());
     }
 
-    @Test(groups = DEMO, description = "TC-037: הסתרת עסק")
+    @Test(groups = DEMO, description = "TC-037: hidden business is not listed")
     public void hiddenBusinessIsNotOnSite() {
         admin.addBusiness(BUSINESS, "אשדוד");
         admin.openBusiness(BUSINESS);
@@ -61,31 +61,31 @@ public class AdminTest extends BaseTest {
         assertEquals(searchFor(BUSINESS).getPlacesCount(), 0);
     }
 
-    @Test(groups = DEMO, description = "TC-038: יציאה בלי שמירה")
+    @Test(groups = DEMO, description = "TC-038: leave without saving")
     public void leavingWithoutSaving() {
         admin.openBusiness("מסעדה לדוגמה א׳");
         admin.rename("שם זמני");
 
-        assertFalse(admin.goBackAndAnswer(false).isEmpty(), "אמורה להופיע אזהרה");
-        assertEquals(admin.getName(), "שם זמני", "אחרי ביטול השינוי נשאר");
+        assertFalse(admin.goBackAndAnswer(false).isEmpty(), "a warning should appear");
+        assertEquals(admin.getName(), "שם זמני", "the change should remain after cancelling");
 
         admin.goBackAndAnswer(true);
         assertTrue(admin.waitForText("מסעדה לדוגמה א׳"));
-        assertFalse(admin.getPageText().contains("שם זמני"), "השינוי לא אמור להישמר");
+        assertFalse(admin.getPageText().contains("שם זמני"), "the change should not be saved");
     }
 
-    @Test(groups = DEMO, description = "TC-053: הזרקת HTML בשם עסק")
+    @Test(groups = DEMO, description = "TC-053: HTML in a business name is escaped")
     public void htmlIsShownAsText() {
         String name = "<b>QA</b><img src=x onerror=alert(1)>";
         admin.addBusiness(name, "אשדוד");
-        // חלון קופץ היה מכשיל את הפעולות הבאות
+        // An alert would make the following steps fail
         assertEquals(searchFor("QA").getPlaceNames(), List.of(name));
     }
 
-    @Test(groups = DEMO_BUGS, description = "TC-058, BUG-012: עסק בלי תמונה")
+    @Test(groups = DEMO_BUGS, description = "TC-058, BUG-012: business without an image")
     public void businessWithoutImage() {
         admin.addBusiness(BUSINESS, "אשדוד");
-        assertTrue(searchFor(BUSINESS).firstPlaceImageIsLoaded(), "אמורה להופיע תמונה חלופית");
+        assertTrue(searchFor(BUSINESS).firstPlaceImageIsLoaded(), "a placeholder image should be shown");
     }
 
     private SearchPage searchFor(String text) {

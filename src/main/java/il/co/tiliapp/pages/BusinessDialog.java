@@ -5,7 +5,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 
-/** טופס הרשמת עסק, חמישה שלבים. הבדיקות לא מגיעות לשליחה. */
+/** Five-step business sign-up form. Tests never submit it. */
 public class BusinessDialog extends BasePage {
     private static final String BOX = "//*[@role='dialog']";
     private final By name = fieldByLabel(BOX, "שם העסק");

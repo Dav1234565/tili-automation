@@ -5,7 +5,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
-/** מסך הניהול. נבדק רק בדמו המקומי. */
+/** Admin page. Tested against the local demo only. */
 public class AdminPage extends BasePage {
     private final By name = fieldByLabel("", "שם העסק");
     private final By city = fieldByLabel("", "עיר או יישוב");
@@ -71,7 +71,7 @@ public class AdminPage extends BasePage {
         return visible(name).getAttribute("value");
     }
 
-    /** לוחץ "חזרה לרשימה" ועונה לאזהרה. מחזיר את הטקסט שלה. */
+    /** Clicks "back to list", answers the warning and returns its text. */
     public String goBackAndAnswer(boolean leave) {
         click(button("חזרה לרשימה"));
         Alert alert = wait.until(ExpectedConditions.alertIsPresent());

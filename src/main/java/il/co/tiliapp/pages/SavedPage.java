@@ -4,7 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
-/** עמוד השמורים. */
+/** Saved places page. */
 public class SavedPage extends BasePage {
     private final By removeButtons = By.cssSelector("button[aria-label^='הסרת']");
 
@@ -32,7 +32,7 @@ public class SavedPage extends BasePage {
         click(button("ביטול"));
     }
 
-    /** האם כפתור הנגישות מכסה חלק מהכותרת. */
+    /** Whether the accessibility button overlaps the title. */
     public boolean isTitleCovered() {
         return Boolean.TRUE.equals(js(
             "const a = document.querySelector('h1').getBoundingClientRect();"

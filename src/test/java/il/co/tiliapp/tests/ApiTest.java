@@ -13,7 +13,7 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
-/** דרישה R11: השרת דוחה פניות לא תקינות. בלי דפדפן, ובלי ליצור פנייה. */
+/** Requirement R11: the API rejects invalid submissions. Nothing is created on the server. */
 @Listeners(GroupFilter.class)
 public class ApiTest {
 
@@ -26,7 +26,7 @@ public class ApiTest {
         };
     }
 
-    @Test(groups = "api", dataProvider = "invalidForms", description = "TC-050 עד TC-052: פנייה לא תקינה")
+    @Test(groups = "api", dataProvider = "invalidForms", description = "TC-050 to TC-052: invalid submission is rejected")
     public void invalidFormIsRejected(String testCase, String body, String error) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder(URI.create(setting("TILI_API_URL") + "/functions/v1/submit-form"))
             .header("Content-Type", "application/json")
@@ -43,7 +43,7 @@ public class ApiTest {
     private static String setting(String name) {
         String value = System.getenv(name);
         if (value == null || value.isBlank()) {
-            throw new SkipException("חסר משתנה סביבה: " + name);
+            throw new SkipException("Missing environment variable: " + name);
         }
         return value;
     }

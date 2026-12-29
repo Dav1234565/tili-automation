@@ -3,7 +3,7 @@ package il.co.tiliapp.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
-/** עמוד החשבון וחלון ההתחברות. */
+/** Account page and login dialog. */
 public class AccountPage extends BasePage {
     private static final String ACCOUNT_CONTENT = "המסלול שלך";
 
@@ -24,7 +24,7 @@ public class AccountPage extends BasePage {
         return happens(d -> getPageText().contains(ACCOUNT_CONTENT), 3);
     }
 
-    /** עובד רק בדמו המקומי, שם ההתחברות מדומה. */
+    /** Local demo only, where login is simulated. */
     public void logInDemo() {
         click(button("המשך עם Google"));
         wait.until(d -> getPageText().contains(ACCOUNT_CONTENT));
