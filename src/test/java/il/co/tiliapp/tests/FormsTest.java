@@ -1,0 +1,121 @@
+package il.co.tiliapp.tests;
+
+import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertTrue;
+
+import il.co.tiliapp.pages.BusinessDialog;
+import il.co.tiliapp.pages.ContactDialog;
+import il.co.tiliapp.pages.HomePage;
+import java.util.List;
+import java.util.Map;
+import org.testng.SkipException;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
+
+/** דרישה R6: טפסים. אף בדיקה כאן לא שולחת פנייה אמיתית. */
+public class FormsTest extends BaseTest {
+    private static final String EMAIL = "qa@example.com";
+
+    @DataProvider
+    public Object[][] shortMessages() {
+        return new Object[][] {{"TC-027 ריקה", ""}, {"TC-028 ארבעה תווים", "אבגד"}};
+    }
+
+    @Test(groups = REGRESSION, dataProvider = "shortMessages", description = "TC-027, TC-028: הודעה ריקה או קצרה מדי")
+    public void shortMessageIsBlocked(String testCase, String message) {
+        ContactDialog contact = openContact().fill(message, EMAIL);
+        contact.send();
+        assertTrue(contact.getError().contains("כתבו כמה מילים"), testCase);
+    }
+
+    @Test(groups = DEMO, description = "TC-028: חמישה תווים עוברים את הבדיקה")
+    public void fiveCharactersAreAccepted() {
+        requireDemo();
+        ContactDialog contact = openContact().fill("אבגדה", EMAIL);
+        contact.send();
+        assertTrue(contact.getError().contains("Supabase"), "בדמו אמורה להופיע הודעה שהשירות לא מחובר");
+    }
+
+    @DataProvider
+    public Object[][] invalidEmails() {
+        return new Object[][] {{"abc"}, {"abc@"}, {"abc@x"}};
+    }
+
+    @Test(groups = REGRESSION, dataProvider = "invalidEmails", description = "TC-029: אימייל לא תקין")
+    public void invalidEmailIsBlocked(String email) {
+        ContactDialog contact = openContact().fill("[QA] הודעת בדיקה", email);
+        contact.send();
+        assertTrue(contact.getError().contains("אימייל תקין"));
+    }
+
+    @Test(groups = REGRESSION, description = "TC-049: ניתוק רשת בזמן שליחה")
+    public void offlineKeepsTheMessage() {
+        if (baseUrl.contains("localhost")) {
+            throw new SkipException("בדמו אין שרת, ולכן אין מה לנתק");
+        }
+        String message = "[QA] בדיקת ניתוק רשת";
+        ContactDialog contact = openContact().fill(message, EMAIL);
+        // חוסמים גם את כתובת השליחה, כדי ששום פנייה לא תצא גם אם הניתוק לא יעבוד
+        chrome().executeCdpCommand("Network.enable", Map.of());
+        chrome().executeCdpCommand("Network.setBlockedURLs", Map.of("urls", List.of("*submit-form*")));
+        chrome().executeCdpCommand("Network.emulateNetworkConditions",
+            Map.of("offline", true, "latency", 0, "downloadThroughput", 0, "uploadThroughput", 0));
+
+        contact.send();
+        assertTrue(contact.getError().contains("אין חיבור"), contact.getError());
+        assertEquals(contact.getMessage(), message, "הטקסט אמור להישאר בטופס");
+    }
+
+    @Test(groups = REGRESSION, description = "TC-031: שדות חובה בהרשמת עסק")
+    public void businessRequiredFields() {
+        BusinessDialog form = openBusiness();
+        form.next();
+        assertTrue(form.isOnStep("פרטי העסק"));
+        assertEquals(form.countRequiredErrors(), 4, "שם העסק, שם הבעלים, טלפון ואימייל");
+    }
+
+    @DataProvider
+    public Object[][] phones() {
+        return new Object[][] {{"12345678", false}, {"abcdefghi", false}, {"0501234567", true}};
+    }
+
+    @Test(groups = REGRESSION, dataProvider = "phones", description = "TC-032: תקינות טלפון")
+    public void phoneValidation(String phone, boolean valid) {
+        checkPhone(phone, valid);
+    }
+
+    @Test(groups = KNOWN_BUGS, description = "TC-032, BUG-006: טלפון שכולו מקפים")
+    public void dashesAreNotAPhone() {
+        checkPhone("---------", false);
+    }
+
+    @Test(groups = REGRESSION, description = "TC-033: חזרה בין שלבים שומרת נתונים")
+    public void goingBackKeepsData() {
+        BusinessDialog form = openBusiness().fillDetails("עסק בדיקה", "בודק QA", "0501234567", EMAIL);
+        form.next();
+        assertTrue(form.isOnStep("קטגוריה ומיקום"));
+        form.fillCategoryAndCity("אחר", "אשדוד");
+        form.next();
+        assertTrue(form.isOnStep("כשרות וחבילה"));
+
+        form.goToDetailsStep();
+        assertEquals(form.getDetails(), List.of("עסק בדיקה", "בודק QA", "0501234567", EMAIL));
+        form.next();
+        assertTrue(form.isOnStep("קטגוריה ומיקום"));
+        assertEquals(form.getCity(), "אשדוד");
+    }
+
+    private void checkPhone(String phone, boolean valid) {
+        BusinessDialog form = openBusiness().fillDetails("עסק בדיקה", "בודק QA", phone, EMAIL);
+        form.next();
+        assertEquals(form.isOnStep("קטגוריה ומיקום"), valid, "מעבר לשלב 2 עם הטלפון " + phone);
+    }
+
+    private ContactDialog openContact() {
+        return new HomePage(driver).open(baseUrl).openContact();
+    }
+
+    private BusinessDialog openBusiness() {
+        return new HomePage(driver).open(baseUrl).openBusinessForm();
+    }
+}
