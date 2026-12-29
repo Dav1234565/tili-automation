@@ -98,7 +98,7 @@ public class NavigationTest extends BaseTest {
         assertTrue(menu.isSectionInView(section), item);
     }
 
-    @Test(groups = KNOWN_BUGS, description = "הגופן Rubik של האתר נטען")
+    @Test(groups = REGRESSION, description = "הגופן Rubik של האתר נטען")
     public void siteFontIsLoaded() {
         assertTrue(new HomePage(driver).open(baseUrl).isFontLoaded("Rubik"), "מוצג גופן ברירת מחדל במקום Rubik");
     }
